@@ -215,43 +215,7 @@ export default function UltimateGenerator() {
         rng
       );
 
-      // Layer 2: Optional secondary overlay with DIFFERENT algorithm
-      if (actualSecondLayer && rng.bool(0.7)) {
-        // Create offscreen canvas for proper layer mixing
-        const offscreen = document.createElement("canvas");
-        offscreen.width = width;
-        offscreen.height = height;
-        const offCtx = offscreen.getContext("2d")!;
-
-        // Generate second layer on offscreen canvas
-        const secondAlgo = rng.pick(
-          ALGORITHMS.filter((a) => a.value !== algo.value)
-        );
-
-        // Fill with base color first
-        offCtx.fillStyle = colors[0];
-        offCtx.fillRect(0, 0, width, height);
-
-        // Generate second algorithm
-        generateLayer(
-          offCtx,
-          width,
-          height,
-          secondAlgo.value,
-          colors,
-          actualComplexity * 0.7,
-          2,
-          rng
-        );
-
-        // Blend onto main canvas with random blend mode
-        const blendMode = rng.pick(BLEND_MODES);
-        ctx.globalCompositeOperation = blendMode;
-        ctx.globalAlpha = rng.float(0.15, 0.45);
-        ctx.drawImage(offscreen, 0, 0);
-        ctx.globalCompositeOperation = "source-over";
-        ctx.globalAlpha = 1;
-      }
+      // Single algorithm per image - no mixing
 
       // Layer 3: Atmospheric effects
       if (actualAtmosphere) {
@@ -370,25 +334,9 @@ export default function UltimateGenerator() {
 
           <Card variant="glass" padding="md">
             <h3 className="text-sm font-semibold text-zinc-300 mb-4">
-              Composition Engine
+              Effects
             </h3>
             <div className="space-y-4">
-              <label className="flex items-center gap-3 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={enableSecondLayer}
-                  onChange={(e) => setEnableSecondLayer(e.target.checked)}
-                  className="w-4 h-4 rounded bg-zinc-800 border-zinc-700"
-                  disabled={fullRandomMode}
-                />
-                <span
-                  className={`text-sm ${
-                    fullRandomMode ? "text-zinc-500" : "text-zinc-300"
-                  }`}
-                >
-                  Secondary Layer Blend {fullRandomMode && "(auto)"}
-                </span>
-              </label>
               <label className="flex items-center gap-3 cursor-pointer">
                 <input
                   type="checkbox"
